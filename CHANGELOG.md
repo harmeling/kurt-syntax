@@ -3,6 +3,10 @@
 The extension's version has Kurt's major and minor number, since 0.9.0 (up to 0.8.6 it had its own numbers; each of
 those releases says which Kurt it comes with); the patch number is the extension's own (0.12.1 comes with Kurt 0.12.0).
 
+## 0.13.0 (2026-11-02)
+
+- Comes with Kurt 0.13.0 (its keywords and `kurt.py`).
+
 ## 0.12.1 (2026-10-30)
 
 - Comes with Kurt 0.12.0 (only the extension changed).
