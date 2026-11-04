@@ -3,6 +3,10 @@
 The extension's version has Kurt's major and minor number, since 0.9.0 (up to 0.8.6 it had its own numbers; each of
 those releases says which Kurt it comes with); the patch number is the extension's own (0.12.1 comes with Kurt 0.12.0).
 
+## Unreleased
+
+- The time of a line in the hover has a stopwatch (⏱, U+23F1) instead of the wrist watch of the `$(watch)` icon.
+
 ## 0.12.1 (2026-10-30)
 
 - Comes with Kurt 0.12.0 (only the extension changed).

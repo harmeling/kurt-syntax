@@ -281,7 +281,7 @@ async function startServer(): Promise<void> {
                 const hover = await next(document, position, token);
                 const entry = (profileOf.get(document.uri.toString()) ?? []).find(e => e.line === position.line + 1);
                 if (!entry) return hover;
-                const time = new vscode.MarkdownString(`$(watch) ${entry.seconds < 0.01 ? '< 0.01' : entry.seconds.toFixed(2)} s, ${entry.steps} search steps`, true);
+                const time = new vscode.MarkdownString(`⏱ ${entry.seconds < 0.01 ? '< 0.01' : entry.seconds.toFixed(2)} s, ${entry.steps} search steps`, true);
                 if (!hover) return new vscode.Hover(time);
                 hover.contents = [...(Array.isArray(hover.contents) ? hover.contents : [hover.contents]), time];
                 return hover;
