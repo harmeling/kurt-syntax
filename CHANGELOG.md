@@ -7,6 +7,10 @@ those releases says which Kurt it comes with); the patch number is the extension
 
 - The time of a line in the hover has a stopwatch (⏱, U+23F1) instead of the wrist watch of the `$(watch)` icon.
 
+## 0.13.0 (2026-11-02)
+
+- Comes with Kurt 0.13.0 (its keywords and `kurt.py`).
+
 ## 0.12.1 (2026-10-30)
 
 - Comes with Kurt 0.12.0 (only the extension changed).
