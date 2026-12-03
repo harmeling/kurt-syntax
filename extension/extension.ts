@@ -7,6 +7,8 @@ import {
     LanguageClientOptions,
     ServerOptions,
     State,
+    DidOpenTextDocumentNotification,
+    DidCloseTextDocumentNotification,
 } from 'vscode-languageclient/node';
 
 let replacements: Record<string, string> = {};
@@ -26,6 +28,33 @@ const HEAT_SECONDS = [0.05, 0.25, 1, 2.5];          // a line slower than the fi
 const progressOf = new Map<string, { line: number, done: boolean }>();
 const profileOf = new Map<string, { line: number, seconds: number, steps: number }[]>();
 let extensionPath = '';
+// the documents the server knows (`didOpen` sent): only those shown in a tab -- VS Code also opens documents no one sees (a
+// diff view, a search, another extension reading a file), and the server would check each of them
+const synced = new Set<string>();
+
+function inTab(uri: vscode.Uri): boolean {
+    const key = uri.toString();
+    return vscode.window.tabGroups.all.some(group => group.tabs.some(tab =>
+        tab.input instanceof vscode.TabInputText && tab.input.uri.toString() === key));
+}
+
+// a tab opened or closed: open the Kurt documents now shown for the server, close those no longer shown
+function syncTabs(): void {
+    const running = client;
+    if (!running || !running.isRunning()) return;
+    for (const document of vscode.workspace.textDocuments) {
+        if (document.languageId !== 'kurt' || (document.uri.scheme !== 'file' && document.uri.scheme !== 'untitled')) continue;
+        const key = document.uri.toString();
+        const shown = inTab(document.uri);
+        if (shown && !synced.has(key)) {
+            synced.add(key);
+            void running.sendNotification(DidOpenTextDocumentNotification.type, running.code2ProtocolConverter.asOpenTextDocumentParams(document));
+        } else if (!shown && synced.has(key)) {
+            synced.delete(key);
+            void running.sendNotification(DidCloseTextDocumentNotification.type, running.code2ProtocolConverter.asCloseTextDocumentParams(document));
+        }
+    }
+}
 
 function configuration(): vscode.WorkspaceConfiguration {
     return vscode.workspace.getConfiguration('kurt');
@@ -272,6 +301,15 @@ async function startServer(): Promise<void> {
             heat: true,        // always: the heat map is switched on and off in the editor, without a restart of the server
         },
         middleware: {
+            // only the documents shown in a tab are sent to the server (`synced`, `syncTabs`)
+            didOpen: async (document, next) => {
+                if (!inTab(document.uri)) return;
+                synced.add(document.uri.toString());
+                await next(document);
+            },
+            didChange: async (event, next) => { if (synced.has(event.document.uri.toString())) await next(event); },
+            didSave: async (document, next) => { if (synced.has(document.uri.toString())) await next(document); },
+            didClose: async (document, next) => { if (synced.delete(document.uri.toString())) await next(document); },
             // the reasons are drawn by `refreshReasons` (aligned at a column), not as inlay hints
             provideInlayHints: () => null,
             // the hover boxes (the certificate of a line, what a fact rests on) can be switched off in the status menu
@@ -289,6 +327,7 @@ async function startServer(): Promise<void> {
         },
     };
     const next = new LanguageClient('kurt', 'Kurt Language Server', serverOptions, clientOptions);
+    synced.clear();
     client = next;
     next.onNotification('kurt/progress', (params: { uri: string, line: number, lines: number, done: boolean }) => {
         if (params.done) {
@@ -555,6 +594,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
             scheduleReasons();            // (the server publishes them after each check)
         }),
         vscode.window.onDidChangeVisibleTextEditors(() => { scheduleReasons(); refreshHeat(); }),
+        vscode.window.tabGroups.onDidChangeTabs(syncTabs),
         vscode.workspace.onDidChangeConfiguration(event => {
             if (event.affectsConfiguration('kurt.heat')) refreshHeat();
             if (event.affectsConfiguration('kurt.hover') || event.affectsConfiguration('kurt.heat')) refreshProblemStatus();
