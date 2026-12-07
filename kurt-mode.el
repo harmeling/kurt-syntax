@@ -35,15 +35,15 @@
 
   ;; Define keyword groups
   (defconst kurt-keywords-first
-    '("var" "const" "infix" "postfix" "prefix"
-      "brackets" "arity" "binder nested" "chain" "flat" "sym" "prop" "calc" "alias" "sort" "default" "everything" "builtin"))
+    '("var" "const" "notation" "infix" "postfix" "prefix"
+      "brackets" "arity" "binder" "nested" "chain" "flat" "sym" "prop" "calc" "alias" "sort" "default" "everything" "builtin"))
 
   (defconst kurt-keywords-second
     '("load" "save" "use" "assume" "case" "let" "pick" "with" "show" "def" "inline" "tex" "lean" "local" "proof"
       "qed" "todo" "sandbox" "expect" "break" "breakpoint"))
 
   (defconst kurt-keywords-third
-    '("help" "hint" "parse" "tokenize" "format" "summary" "syntax" "theory" "list" "cert" "info" "true" "false"))
+    '("help" "hint" "parse" "tokenize" "format" "summary" "syntax" "theory" "cert" "info" "true" "false"))
 
   ;; Font-lock (syntax highlighting), could use font-lock-{keyword,builtin,constant}-face
   (setq-local font-lock-defaults
