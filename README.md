@@ -17,8 +17,10 @@ work at <https://github.com/harmeling/kurt-syntax/issues>.
 
 ## VS Code
 
-Install it from the command line (the extension `harmeling.kurt-lang`, "Kurt Proof Language", the file `kurt-lang.vsix` of the
-[latest release](https://github.com/harmeling/kurt-syntax/releases/latest)):
+The extension **Kurt Proof Language** (`harmeling.kurt-lang`) is on the
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=harmeling.kurt-lang): search for
+**Kurt** in the Extensions view, or `code --install-extension harmeling.kurt-lang`. Or install the file
+`kurt-lang.vsix` of the [latest release](https://github.com/harmeling/kurt-syntax/releases/latest) from the command line:
 
 ```sh
 curl -LO https://github.com/harmeling/kurt-syntax/releases/latest/download/kurt-lang.vsix
@@ -28,8 +30,7 @@ code --install-extension kurt-lang.vsix
 To try a build that isn't released: the CI run of a commit (Actions) has `kurt-lang.vsix` under
 "Artifacts"; or `npm install && npm run package` in a checkout makes `kurt-lang-VERSION.vsix`.
 
-Open a `.kurt` file: it is checked right away. (Not yet on the VS Code Marketplace; then also:
-search for **Kurt** in the Extensions view. An older `harmeling.kurt` from a `.vsix` must be
+Open a `.kurt` file: it is checked right away. (An older `harmeling.kurt` from a `.vsix` must be
 uninstalled: the Marketplace keeps the ID and the name of a removed extension, so the extension is
 `harmeling.kurt-lang` now, see the CHANGELOG.)
 
