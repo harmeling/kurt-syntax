@@ -3,6 +3,23 @@
 The extension's version has Kurt's major and minor number, since 0.9.0 (up to 0.8.6 it had its own numbers; each of
 those releases says which Kurt it comes with); the patch number is the extension's own (0.12.1 comes with Kurt 0.12.0).
 
+## Unreleased
+
+- VS Code: the language server checks only the Kurt documents shown in a tab, not those VS Code opens in the
+  background (diff views, other extensions).
+- Emacs: `binder` and `nested` are highlighted as keywords (`kurt-mode.el` had them as one string, `"binder nested"`).
+
+## 0.14.0 (2026-12-11)
+
+- Comes with Kurt 0.14.0.
+
+- `notation` is a keyword (Kurt 0.14: `notation SHAPE POWERS` declares every operator, `infix`, `prefix`,
+  `postfix`, `brackets` and `arity` are its short forms), in the grammars of VS Code, Emacs, Vim and
+  highlight.js. `list` is no keyword any more and is out of them.
+- Mixfix symbols such as set.kurt's `f : A → B` (`notation _:_→_ 25 25`) need nothing new in the grammars
+  (they mark keywords, strings, comments, numbers and variables, no operators). The hover on `:` or `→`
+  comes from Kurt's language server: the shape, where it is declared, and how its `inline` reads it.
+
 ## 0.13.1 (2026-11-11)
 
 - Comes with Kurt 0.13.1.
