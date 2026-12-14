@@ -6,71 +6,90 @@ right away, line by line, why it holds or which premise is missing. Kurt is made
 a proof, whether the proof comes from a person or a machine. It is developed by Stefan Harmeling
 (TU Dortmund).
 
-- each line of a proof is checked as you type, and its reason appears at its end (`; by 3(4)`)
-- errors and `todo`s are marked at their lines -- all errors of a file, not only the first
-- hover shows the certificate of a line, with links to the lines it uses; on a theorem at the top level also what it rests on (axioms, definitions, `todo`s); on the `:` or `→` of `f : A → B` (a mixfix symbol, Kurt 0.14) what that symbol is and how it is read
-- completion knows the state at the cursor: in a proof, its goal; after `load`, the theories
-- highlighting, snippets, and LaTeX-style input (`\forall` → `∀`)
+- *Checking as you type.* Each line of a proof is checked while you type, and its reason appears
+  at its end (`; by 3(4)`).
+- *Errors at their lines.* Errors and `todo`s are marked at their lines. The editor shows all errors
+  of a file, not only the first.
+- *Hover.* Hovering over a line shows its certificate, with links to the lines it uses. On a theorem
+  at the top level it also shows what the theorem rests on: axioms, definitions and `todo`s. On the
+  `:` or `→` of `f : A → B` it says which mixfix symbol this is and how it is read.
+- *Completion.* Completion knows the state at the cursor. In a proof it offers the goal, after
+  `load` the theories.
+- *Input.* The editors have highlighting, snippets and LaTeX-style input (`\forall` → `∀`).
 
-**Status: early, not completely tested.** The VS Code extension has been tried on macOS, Emacs
-(Eglot) and Neovim (0.10 or newer) briefly; expect rough edges, and please report what doesn't
-work at <https://github.com/harmeling/kurt-syntax/issues>.
+The editor support is new and not completely tested. The VS Code extension was tried on macOS,
+Emacs (Eglot) and Neovim (0.10 or newer) only briefly. Please report what doesn't work at
+<https://github.com/harmeling/kurt-syntax/issues>.
 
 ## VS Code
 
-The extension **Kurt Proof Language** (`harmeling.kurt-lang`) is on the
-[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=harmeling.kurt-lang): search for
-**Kurt** in the Extensions view, or `code --install-extension harmeling.kurt-lang`. Or install the file
-`kurt-lang.vsix` of the [latest release](https://github.com/harmeling/kurt-syntax/releases/latest) from the command line:
+The extension "Kurt Proof Language" (`harmeling.kurt-lang`) is on the
+[VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=harmeling.kurt-lang). Search for
+"Kurt" in the Extensions view, or run `code --install-extension harmeling.kurt-lang`. You can also
+install the file `kurt-lang.vsix` of the [latest release](https://github.com/harmeling/kurt-syntax/releases/latest)
+from the command line:
 
 ```sh
 curl -LO https://github.com/harmeling/kurt-syntax/releases/latest/download/kurt-lang.vsix
 code --install-extension kurt-lang.vsix
 ```
 
-To try a build that isn't released: the CI run of a commit (Actions) has `kurt-lang.vsix` under
-"Artifacts"; or `npm install && npm run package` in a checkout makes `kurt-lang-VERSION.vsix`.
+A build that isn't released is in the CI run of its commit (Actions), as `kurt-lang.vsix` under
+"Artifacts". In a checkout, `npm install && npm run package` makes `kurt-lang-VERSION.vsix`.
 
-Open a `.kurt` file: it is checked right away. (An older `harmeling.kurt` from a `.vsix` must be
-uninstalled: the Marketplace keeps the ID and the name of a removed extension, so the extension is
-`harmeling.kurt-lang` now, see the CHANGELOG.)
+A `.kurt` file is checked as soon as you open it. An older extension `harmeling.kurt`, installed
+from a `.vsix` file, must be uninstalled first. The extension's ID is `harmeling.kurt-lang`
+because the Marketplace keeps the ID and the name of a removed extension (see the CHANGELOG). The
+Marketplace shows `extension/README.md`, a shorter version of this section.
 
-The Marketplace shows `extension/README.md`, a shorter version of this section.
+The extension comes with Kurt, the single file `kurt.py`, which runs with Python 3.10 or newer.
+So only Python has to be installed. If there is an installed Kurt, the extension uses it first. It
+looks in this order:
 
-**Which Kurt runs.** The extension comes with Kurt (the single file `kurt.py`, run with Python 3.10
-or newer -- only Python has to be installed). An installed Kurt is used first, if there is one:
+1. the setting `kurt.server.path`,
+2. `.venv/bin/kurt` in a trusted workspace (`.venv\Scripts\kurt.exe` on Windows),
+3. `kurt` on `PATH`, for example after `pip install kurt-lang`,
+4. the `kurt.py` that comes with the extension, run with `python3` (`py -3` on Windows).
 
-1. the setting `kurt.server.path`;
-2. `.venv/bin/kurt` in a trusted workspace (`.venv\Scripts\kurt.exe` on Windows);
-3. `kurt` on `PATH` (e.g. after `pip install kurt-lang`);
-4. else the `kurt.py` that comes with the extension, with `python3` (`py -3` on Windows; the
-   setting `kurt.server.python` names another one).
-
-`kurt.server.importStrategy` = `useBundled` takes the extension's own Kurt first. **Kurt: Show
-Version** says which Kurt runs. The extension is updated with each release of Kurt.
+The setting `kurt.server.python` names another Python for the last case. With the setting
+`kurt.server.importStrategy` set to `useBundled`, the extension takes its own Kurt first. The
+command "Kurt: Show Version" says which Kurt runs. The extension is updated with each release of
+Kurt.
 
 The status bar shows whether the server is running and how many Kurt diagnostics are open. The
-Command Palette has actions to restart the server, check the current file, select an executable,
-show the Kurt version, and open the server output. Settings control trusted theory paths, strict
-mode, all errors (`kurt.allErrors`; off: only the first, as `kurt` on the command line),
-check-on-type, the reasons (`kurt.inlayHints.enabled`, `kurt.reasons.column`: `"auto"`, fitting the file, or a column), extra command
-arguments, and protocol tracing. Settings that change the server restart it automatically.
+Command Palette has commands to restart the server, check the current file, select an executable,
+show the Kurt version and open the server output. The settings control the trusted theory paths,
+strict mode, all errors, checking while typing, the reasons, extra command arguments and protocol
+tracing. With `kurt.allErrors` off, the editor shows only the first error, as `kurt` on the command
+line does. The reasons are controlled by `kurt.inlayHints.enabled` and `kurt.reasons.column`. The
+column is `"auto"`, which fits the file, or a number. A change of a setting that the server uses
+restarts the server.
 
-**Hover.** This is plain VS Code, not a Kurt setting: `"editor.hover.enabled": false` turns off
-the hover popup that appears on mouse-over; with it off, **Show Hover** (`Ctrl+K Ctrl+I`, or
-`Cmd+K Cmd+I` on macOS) still shows the certificate of the line under the cursor on demand.
-
-To build it yourself: `npm install`, then `npm run package`.
+The hover popup that appears on mouse-over is a feature of VS Code, not of Kurt. The setting
+`"editor.hover.enabled": false` turns it off. The command "Show Hover" (`Ctrl+K Ctrl+I`, or
+`Cmd+K Cmd+I` on macOS) then still shows the certificate of the line under the cursor. To build
+the extension yourself, run `npm install`, then `npm run package`.
 
 ## Emacs
 
-Put `kurt-mode.el` and `replacements.json` in the same directory on your load path, then add `(require 'kurt-mode)` to your configuration. The mode provides highlighting, comments, basic block indentation, and the same symbol replacements. When `kurt` is on `PATH`, the mode registers `kurt --lsp` with the built-in Eglot client and starts it automatically. Set `kurt-enable-eglot` to `nil` to disable that, or customize `kurt-lsp-command` when the executable has another path. Line numbers are on, since the reasons refer to lines by number; set `kurt-line-numbers` to `nil` to turn them off.
+Put `kurt-mode.el` and `replacements.json` in the same directory on your load path, then add
+`(require 'kurt-mode)` to your configuration. The mode provides highlighting, comments, basic block
+indentation and the same symbol replacements. When `kurt` is on `PATH`, the mode registers
+`kurt --lsp` with the built-in Eglot client and starts it automatically. Set `kurt-enable-eglot` to
+`nil` to turn that off. When the executable has another path, customize `kurt-lsp-command`. Line
+numbers are on, since the reasons refer to lines by number. Set `kurt-line-numbers` to `nil` to
+turn them off.
 
 ## Vim and Neovim
 
-Use this repository as a plugin, for example with Vim's native packages by cloning it below `~/.vim/pack/plugins/start/kurt-syntax`, or below Neovim's configured plugin directory. Filetype detection, highlighting, comments, and four-space indentation are included.
+Use this repository as a plugin. With Vim's native packages, clone it below
+`~/.vim/pack/plugins/start/kurt-syntax`. With Neovim, clone it below the configured plugin
+directory. The plugin has filetype detection, highlighting, comments and an indentation of four
+spaces.
 
-Neovim 0.8 or newer starts `kurt --lsp` automatically through its built-in client. Set `vim.g.kurt_lsp_enabled = 0` before loading the plugin to disable it. These optional globals configure the client:
+Neovim 0.8 or newer starts `kurt --lsp` automatically through its built-in client. To turn this
+off, set `vim.g.kurt_lsp_enabled = 0` before the plugin is loaded. These optional globals configure
+the client:
 
 ```lua
 vim.g.kurt_server_path = '/path/to/kurt'
@@ -83,15 +102,15 @@ vim.g.kurt_all_errors = true    -- all errors of a file, not only the first
 vim.g.kurt_line_numbers = 1     -- (also in Vim)
 ```
 
-The reasons appear as inlay hints (Neovim 0.10 or newer), `K` on a line shows its reason with its certificate, and `<C-x><C-o>` completes with the state at the cursor (in a proof: its goal).
-
-Classic Vim continues to use the syntax and filetype support without LSP.
+The reasons appear as inlay hints in Neovim 0.10 or newer. The key `K` on a line shows its reason
+with its certificate. The keys `<C-x><C-o>` complete with the state at the cursor, in a proof with
+its goal. Classic Vim uses the syntax and filetype support without the language server.
 
 ## Slides and web pages (highlight.js, reveal.js)
 
-`highlightjs/kurt.js` is Kurt for [highlight.js](https://highlightjs.org), which reveal.js, Marp and
-many static sites use: code blocks marked ```` ```kurt ```` are highlighted. In reveal.js, with
-markdown slides:
+The file `highlightjs/kurt.js` adds Kurt to [highlight.js](https://highlightjs.org), which
+reveal.js, Marp and many static sites use. It highlights code blocks marked ```` ```kurt ````. In
+reveal.js with Markdown slides, load it like this:
 
 ```html
 <script src="dist/reveal.js"></script>
@@ -106,26 +125,32 @@ markdown slides:
 </script>
 ```
 
-On a page with highlight.js alone, load `kurt.js` after it: it registers `kurt` itself. In Node:
-`hljs.registerLanguage('kurt', require('./highlightjs/kurt.js'))`. The keywords are checked against
-Kurt's with the grammars (`npm run check`).
+On a page with highlight.js alone, load `kurt.js` after it. It then registers `kurt` itself. In
+Node, call `hljs.registerLanguage('kurt', require('./highlightjs/kurt.js'))`. The command
+`npm run check` checks its keywords against Kurt's, together with the grammars.
 
 ## Troubleshooting
 
-`kurt --version` and `kurt --lsp` must work in the environment launched by the editor. GUI editors often have a different `PATH` from a terminal; select the executable explicitly in VS Code, customize `kurt-lsp-command` in Emacs, or set `vim.g.kurt_server_path` in Neovim. VS Code's **Kurt: Show Server Output** command and `kurt.trace.server` setting show startup and protocol details.
+The commands `kurt --version` and `kurt --lsp` must work in the environment that the editor
+starts. Editors started from the desktop often have a different `PATH` from a terminal. Then
+select the executable explicitly in VS Code, customize `kurt-lsp-command` in Emacs, or set
+`vim.g.kurt_server_path` in Neovim. In VS Code, the command "Kurt: Show Server Output" and the
+setting `kurt.trace.server` show the details of the start and of the protocol.
 
 ## Keeping pace with Kurt
 
-Every day, and on its "Run workflow" button (Actions, **Sync with Kurt**), the workflow `sync.yml`
-looks for a newer release of Kurt. If there is one, `scripts/sync-kurt-lang.sh` takes its keywords
-and its `kurt.py` from the public repository at that release, checks them (`npm run check`, the
-build, the bundled Kurt checks a proof), and makes a new version of the extension, which
-`release.yml` releases (a GitHub release with `kurt-lang.vsix`; the VS Code Marketplace and Open VSX
-once switched on). If a check fails -- a new keyword that the hand-written grammars
-(`syntaxes/kurt.tmLanguage.json`, `kurt-mode.el`, `syntax/kurt.vim`) don't cover yet -- nothing is
-released and GitHub sends an email; fix them, then press the button. The extension's version is
-Kurt's (since 0.9.0): a change of the extension alone comes out with Kurt's next release.
+The workflow `sync.yml` looks for a newer release of Kurt every day, and when its "Run workflow"
+button is pressed (Actions, "Sync with Kurt"). If there is a newer release, the script
+`scripts/sync-kurt-lang.sh` takes its keywords and its `kurt.py` from the public repository at that
+release. It checks them with `npm run check`, the build and a proof checked by the bundled Kurt.
+Then it makes a new version of the extension, which the workflow `release.yml` releases. A release
+is a GitHub release with `kurt-lang.vsix`. The VS Code Marketplace and Open VSX get it once they
+are switched on.
 
+A check fails when Kurt has a new keyword that the grammars written by hand don't cover yet
+(`syntaxes/kurt.tmLanguage.json`, `kurt-mode.el`, `syntax/kurt.vim`). Then nothing is released and
+GitHub sends an email. Fix the grammars, then press the button again. The extension has the version
+of Kurt, so a change of the extension alone comes out with Kurt's next release. The script
 `python3 scripts/check_editor_support.py` compares all three editor definitions with a Kurt
-checkout (`KURT_LANG_PATH`, else `../kurt-lang-dev` or `../kurt-lang`) and fails if a current
-command is missing.
+checkout and fails if a current command is missing. It takes the checkout from `KURT_LANG_PATH`,
+else from `../kurt-lang-dev` or `../kurt-lang`.
