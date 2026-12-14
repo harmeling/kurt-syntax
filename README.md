@@ -1,9 +1,10 @@
 # Kurt for VS Code, Emacs and Vim
 
-Editor support for [Kurt](https://www.kurt-lang.org), a programming language for writing
-mathematical proofs the way people write them, with a checker that tells you right away, line by
-line, whether each step follows -- made for students learning to prove things. Kurt is developed
-by Stefan Harmeling (TU Dortmund).
+Editor support for [Kurt](https://www.kurt-lang.org), a proof language in which a proof is
+readable, structured and automatically checked. Each line states one claim, and Kurt tells you
+right away, line by line, why it holds or which premise is missing. Kurt is made for the reader of
+a proof, whether the proof comes from a person or a machine. It is developed by Stefan Harmeling
+(TU Dortmund).
 
 - each line of a proof is checked as you type, and its reason appears at its end (`; by 3(4)`)
 - errors and `todo`s are marked at their lines -- all errors of a file, not only the first
